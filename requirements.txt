@@ -1,0 +1,30 @@
+# Core Jupyter / Running .ipynb
+ipykernel
+jupyterlab
+notebook
+ipywidgets
+
+# Web Scraping & Data Wrangling
+requests
+beautifulsoup4
+lxml
+sickle
+rapidfuzz
+tqdm
+
+# EDA, Tabular, Graph & Visualisasi
+pandas
+numpy
+scipy
+scikit-learn
+matplotlib
+seaborn
+networkx
+pyvis
+
+# --- Tahap Pemodelan GNN (Install saat masuk tahap training model) ---
+# Untuk GPU NVIDIA (RTX 3050):
+#   uv pip install --python .venv\Scripts\python.exe torch --index-url https://download.pytorch.org/whl/cu124
+#   uv pip install --python .venv\Scripts\python.exe torch-geometric transformers
+# Untuk CPU-only (lebih ringan):
+#   uv pip install --python .venv\Scripts\python.exe torch torch-geometric transformers

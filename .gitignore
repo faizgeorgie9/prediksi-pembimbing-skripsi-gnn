@@ -1,0 +1,25 @@
+# Virtual environment & Python cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# File checkpoint / eksperimen sementara
+test.ipynb
+data/checkpoint_*.json
+data_sample/
+dokumen/
+assets/
+brief_scraping.md
+BRIEF_PROJEK.md
+scripts/
+output/eda_*.png
