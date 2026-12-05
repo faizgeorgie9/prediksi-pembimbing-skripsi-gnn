@@ -1,6 +1,6 @@
 # Prediksi Hubungan Pembimbing Karya Tulis Akhir pada Knowledge Graph Repositori Skripsi Fakultas Teknik UNESA Menggunakan Heterogeneous Graph Neural Network
 
-Proyek Ujian Akhir Semester (UAS) Mata Kuliah **Graf Sains Data** — S1 Sains Data, Fakultas Matematika dan Ilmu Pengetahuan Alam, Universitas Negeri Surabaya.
+Proyek Ujian Akhir Semester (UAS) Mata Kuliah **Graf Sains Data** S1 Sains Data, Fakultas Matematika dan Ilmu Pengetahuan Alam, Universitas Negeri Surabaya.
 
 **Kelas:** `2023 D` (Kelompok 4)  
 **Tim Pengembang:**
