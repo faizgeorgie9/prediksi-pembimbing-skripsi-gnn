@@ -1,4 +1,4 @@
-# Prediksi Hubungan Pembimbing–Karya Tulis Akhir pada Knowledge Graph Repositori Skripsi Fakultas Teknik UNESA Menggunakan Heterogeneous Graph Neural Network
+# Prediksi Hubungan Pembimbing Karya Tulis Akhir pada Knowledge Graph Repositori Skripsi Fakultas Teknik UNESA Menggunakan Heterogeneous Graph Neural Network
 
 Proyek Ujian Akhir Semester (UAS) Mata Kuliah **Graf Sains Data** — S1 Sains Data, Fakultas Matematika dan Ilmu Pengetahuan Alam, Universitas Negeri Surabaya.
 
