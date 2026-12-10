@@ -1,0 +1,7 @@
+﻿Aspek Kebersihan,Sebelum Preprocessing,Sesudah Preprocessing
+Jumlah baris data,"3,680 baris (13 prodi FT)","771 baris (TI & SI, 2021-2026)"
+Duplikat oai_id / id_karya,0 / 0,0 / 0 (terverifikasi)
+Kelengkapan atribut inti,100% (setelah filter valid),"100% (judul, abstrak, p1, prodi, tahun)"
+Entitas dosen unik (RapidFuzz >= 88),59 varian nama,55 dosen kanonik (4 digabung)
+Text leakage nama dosen di abstrak,13 karya (1.69%),"0 karya (0.00%, dimasking [DOSEN])"
+Karya tanpa kata kunci (terisolasi),87 karya (11.28%),"0 karya (0.00%, min 1 kata kunci)"

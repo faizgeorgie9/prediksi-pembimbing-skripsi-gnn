@@ -1,4 +1,4 @@
-# Prediksi Hubungan Pembimbing Karya Tulis Akhir pada Knowledge Graph Repositori Skripsi Fakultas Teknik UNESA Menggunakan Heterogeneous Graph Neural Network
+# Prediksi Hubungan Pembimbing-Karya Tulis Akhir pada Knowledge Graph Repositori Skripsi Fakultas Teknik UNESA Menggunakan Heterogeneous Graph Neural Network
 
 Proyek Ujian Akhir Semester (UAS) Mata Kuliah **Graf Sains Data** S1 Sains Data, Fakultas Matematika dan Ilmu Pengetahuan Alam, Universitas Negeri Surabaya.
 
@@ -13,41 +13,63 @@ Proyek Ujian Akhir Semester (UAS) Mata Kuliah **Graf Sains Data** S1 Sains Data,
 
 ## Deskripsi Proyek
 
-Penentuan dosen pembimbing skripsi di perguruan tinggi kerap masih bergantung pada preferensi subjektif atau kuota administratif, sementara pencocokan kata kunci konvensional mengabaikan relasi akademik antar-dosen dan lintas topik. Proyek ini memodelkan metadata skripsi **rumpun Infokom Fakultas Teknik UNESA** (S1 Teknik Informatika dan S1 Sistem Informasi) menjadi **Heterogeneous Knowledge Graph** untuk memprediksi kesesuaian hubungan antara karya tulis akhir dan dosen pembimbing (Pembimbing 1 dan Pembimbing 2) menggunakan **Heterogeneous Graph Neural Network (GNN)** pada skema **Inductive Link Prediction** berbasis waktu (*temporal split*).
+Penentuan dosen pembimbing skripsi di perguruan tinggi kerap masih bergantung pada preferensi subjektif atau kuota administratif, sementara pencocokan teks biasa mengabaikan relasi akademik antar-dosen dan lintas topik. Proyek ini memodelkan metadata skripsi **rumpun Infokom Fakultas Teknik UNESA** (S1 Teknik Informatika dan S1 Sistem Informasi) menjadi **Directed Heterogeneous Knowledge Graph** berfitur struktural murni (tanpa TF-IDF pada simpul `Karya` dan `Dosen`) untuk memprediksi kesesuaian Pembimbing 1 (`dibimbing_oleh_p1`) dan Pembimbing 2 (`dibimbing_oleh_p2`) pada skema **Inductive Link Prediction** berbasis waktu (*temporal split*).
 
-### Tujuan Utama
-1. Mengakuisisi dan menyusun dataset metadata skripsi Fakultas Teknik UNESA melalui *web scraping* dua tahap dari Digilib UNESA (`digilib.unesa.ac.id`) dan halaman artikel OJS terkait, lalu memfokuskan cakupan pada rumpun Infokom (TI & SI, periode `2021–2026`), disertai pembersihan teks dwibahasa (ID/EN), penghapusan *text leakage*, *fuzzy entity matching* nama dosen (`RapidFuzz`), dan anonimisasi identitas mahasiswa.
-2. Memodelkan data menjadi *Knowledge Graph* heterogen dengan **4 jenis simpul** (setiap simpul `Dosen` berdiri sendiri sebagai entitas individu) dan **6 jenis busur** (`memiliki`, `dimiliki_oleh`, `bagian_dari`, `membimbing_bersama`, `dibimbing_oleh_p1`, dan `dibimbing_oleh_p2`).
-3. Merancang dan melatih *Heterogeneous GNN* (mengacu *GNN Design Space*) dengan pembagian kronologis bebas *data leakage* (latih `2021–2024`, validasi `2025`, uji `2026`), *negative sampling* intra-prodi, serta *Dual Edge Decoder* untuk rekomendasi Pembimbing 1 & Pembimbing 2 (`P2 ≠ P1`).
-4. Mengevaluasi rekomendasi Top-K dosen pembimbing menggunakan metrik `Hits@1`, `Hits@3`, `Hits@5`, `MRR`, `ROC-AUC`, dan `Average Precision (AP)`, dengan evaluasi utama pada `dibimbing_oleh_p1` dan evaluasi pendamping pada `dibimbing_oleh_p2`.
+### Fokus Pembaruan Fase Laporan Kemajuan
+1. **Bukti Data Bersih & 3 Tahap *Preprocess*:** Normalisasi `RapidFuzz >= 88` (`59 -> 55` dosen unik), *masking text leakage* (`13 -> 0`), pelengkapan `87` karya tanpa kata kunci berbasis kosakata *Training* saja (`0` kata kunci kosong), dan pemisahan tegas 3 tahap *preprocess* (Data Cleaning -> Graph Construction -> GNN Input Projection).
+2. **Fitur Struktural Murni Non-NLP & ENA Lengkap:** Menghapus TF-IDF dari simpul `Karya` (`6` fitur) dan `Dosen` (`12` fitur struktural graf latih: *degree*, *PageRank*, *betweenness*, *clustering*, *active year span*, proporsi prodi) serta menyajikan *Exploratory Network Analysis* (*Sparsity*, 5 *Centrality Measures*, *Homophily/Heterophily Rate*, dan 3 visualisasi graf).
+3. **Variasi *Encoder* (*Graph Autoencoder*) & *Hyperparameter Tuning*:** Membandingkan **Hetero-GAE**, **Hetero-VGAE**, **Hetero-SAGEConv**, dan **Hetero-GATv2Conv** (+ *Inductive Edge-Masking* dan *Dual Edge Decoder* dengan filter `P2 != P1`) terhadap **4 Baseline Metode Graf Klasik** (*Popularity*, *Meta-Path Common Neighbors*, *Heterogeneous Adamic-Adar*, dan *Personalized PageRank*).
 
 ---
 
-## Ringkasan Dataset & Graf Awal (Rumpun Infokom FT UNESA)
+## Ringkasan Dataset, Graf, & ENA (Rumpun Infokom FT UNESA)
 
-- **Sumber:** Scraping dua tahap `digilib.unesa.ac.id/advsearch` (Skripsi Fakultas Teknik UNESA) + tautan artikel OJS (`ejournal.unesa.ac.id` & portal terkait, dengan dukungan *fallback* Crossref DOI API).
-- **Dataset mentah:** `3.680` baris × `27` kolom lintas `13` program studi Fakultas Teknik UNESA.
-- **Dataset bersih (rumpun Infokom, `2021–2026`):** `771` karya valid (membuang `9` data tahun `2020`):
-  - `S1 Sistem Informasi`: `390` karya (`50,6%`)
-  - `S1 Teknik Informatika`: `381` karya (`49,4%`)
-- **Rencana *Temporal Split*:**
-  - **Training (`2021–2024`):** `427` karya (`55,4%`)
-  - **Validation (`2025`):** `144` karya (`18,7%`)
-  - **Testing (`2026`):** `200` karya (`25,9%`)
-- **Pembersihan & Kelengkapan Kunci:**
-  - `55` dosen unik (hasil normalisasi & *fuzzy entity matching* `RapidFuzz ≥ 88` dari `59` varian nama awal).
-  - `13` karya terdeteksi mengandung nama dosen pada abstrak (*text leakage*) dan telah dibersihkan.
-  - Kelengkapan `pembimbing_1`: `771/771` (`100%`), `pembimbing_2`: `15/771` (`1,95%`), `kata_kunci`: `684/771` (`88,72%`).
-- **Ontologi Knowledge Graph:**
-  - **4 Jenis Simpul:** `Karya` (`132` fitur), `Dosen` (`132` fitur, individu per dosen), `Kata Kunci` (`129` fitur), `Program Studi` (`64` fitur).
-  - **6 Jenis Busur:** `memiliki`, `dimiliki_oleh`, `bagian_dari`, `membimbing_bersama`, serta dua busur target terpisah `dibimbing_oleh_p1` dan `dibimbing_oleh_p2`.
-- **Statistik Graf Awal:** `3.564` simpul (`771` Karya, `55` Dosen, `2.736` Kata Kunci, `2` Program Studi), `5.905` busur (`dibimbing_oleh = 793`, `membimbing_bersama = 27`, `memiliki = 4.243`), `1` *connected component*, *sparsity* global `98,13%` (`1:52,5`), dan *sparsity* intra-prodi `97,11%` (`1:33,6`).
+- **Dataset mentah:** `3.680` baris x `27` kolom lintas `13` program studi Fakultas Teknik UNESA (`data/raw_skripsi_ft_unesa.csv`).
+- **Dataset bersih (`2021-2026`):** `771` karya valid (`S1 Sistem Informasi = 390 [50,6%]`, `S1 Teknik Informatika = 381 [49,4%]`, `0` duplikat, `0` *text leakage*, `0` kata kunci kosong).
+- **Pembagian Kronologis (*Temporal Split*):**
+  - **Training (`2021-2024`):** `427` karya (`55,4%`), `36` dosen unik
+  - **Validation (`2025`):** `144` karya (`18,7%`), `143` *warm-start* & `1` *cold-start* P1
+  - **Testing (`2026`):** `200` karya (`25,9%`), `187` *warm-start* & `13` *cold-start* P1
+- **Ontologi & Statistik Graf (`HeteroData`):**
+  - **4 Jenis Simpul (`3.569` utuh / `2.131` latih):** `Karya` (`771`, 6 fitur), `Dosen` (`55` individu, 12 fitur graf latih), `Kata Kunci` (`2.741`, 3 fitur + `nn.Embedding(32)`), `Program Studi` (`2`, 4 fitur).
+  - **6 Jenis Busur Bahasa Indonesia (+ 5 *reverse edges*):** `memiliki` (`4.656`), `dimiliki_oleh` (`771`), `bagian_dari` (`49` latih / `71` total), `membimbing_bersama` (`27` pasang total / `8` pasang latih), `dibimbing_oleh_p1` (`771`: `427/144/200`), dan `dibimbing_oleh_p2` (`22`: `6/6/10` pada `15` karya).
+  - **Hasil ENA:** `1` *Connected Component* (`100%`), `Diameter = 6`, `Avg Shortest Path = 4,113`; *Sparsity* global `98,13%` (`1 : 52,5`), intra-prodi `97,11%` (`1 : 33,6`); *Homophily Rate* prodi pada `dibimbing_oleh` sebesar `90,53%` (heterofili `9,47%`, `16` dosen lintas prodi TI & SI).
 
-## Rencana Arsitektur GNN (*GNN Design Space*)
+---
 
-- **Pra-proses:** Proyeksi `Linear(in_dim → 64) + LayerNorm(64) + ReLU` untuk menyamakan ruang laten tiap jenis simpul ke `64` dimensi.
-- **MESSAGE & Lapisan GNN:** `2× HeteroConv` (`SAGEConv` sebagai *baseline*, dibandingkan dengan `GATv2Conv`), dilengkapi `Linear(64 → 64) + LayerNorm(64) + ReLU + Dropout(0.2) + Skip Connection (sum)` dan agregasi `mean`.
-- **Post-proses (*Dual Edge Decoder*):** Penggabungan `[z_karya || z_dosen || (z_karya ⊙ z_dosen)]` (`in_dim = 192`) → `MLP(192 → 64 → 1)` + `Sigmoid` secara terpisah untuk `dibimbing_oleh_p1` dan `dibimbing_oleh_p2`, dengan penyaringan `P2 ≠ P1` pada tahap inferensi.
+## Ringkasan Hasil Evaluasi 9 Model (Evaluasi Utama `dibimbing_oleh_p1`)
+
+Evaluasi dilakukan terhadap **seluruh kandidat dosen intra-prodi** (`27` TI, `44` SI) menggunakan *tie-aware expected rank*:
+
+### Validation Set (`2025`, N = 144)
+
+| Kategori | Model | Hits@1 | Hits@3 | Hits@5 | MRR | ROC-AUC | AP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **GNN / AE (Tuned)** | **Hetero-VGAE (Tuned)** | **0.2917** | 0.5486 | 0.7500 | **0.4660** | 0.8293 | 0.1548 |
+| GNN / AE | Hetero-VGAE | 0.2431 | 0.5347 | 0.7569 | 0.4391 | 0.8357 | 0.1481 |
+| GNN / AE | Hetero-SAGEConv | 0.2500 | 0.4722 | 0.5903 | 0.4238 | 0.8449 | 0.1409 |
+| GNN / AE | Hetero-GATv2Conv | 0.2708 | 0.4097 | 0.6319 | 0.4160 | 0.8093 | 0.1689 |
+| GNN / AE | Hetero-GAE | 0.1736 | 0.5278 | 0.7500 | 0.3936 | 0.8494 | 0.1409 |
+| Baseline Graf | Popularity (Intra-Prodi) | 0.1597 | **0.5625** | **0.7708** | 0.4097 | 0.8682 | 0.1757 |
+| Baseline Graf | Personalized PageRank (PPR) | 0.1944 | 0.5208 | 0.7153 | 0.4053 | **0.8712** | 0.1637 |
+| Baseline Graf | Hetero Adamic-Adar | 0.1736 | 0.4444 | 0.5556 | 0.3521 | 0.7407 | **0.1758** |
+| Baseline Graf | Meta-Path Common Neighbors | 0.1597 | 0.4444 | 0.5278 | 0.3452 | 0.7371 | 0.1447 |
+
+### Testing Set (`2026`, N = 200)
+
+| Kategori | Model | Hits@1 | Hits@3 | Hits@5 | MRR | ROC-AUC | AP |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **GNN / AE** | **Hetero-SAGEConv** | **0.1750** | 0.3700 | 0.4750 | 0.3330 | 0.7606 | 0.1068 |
+| GNN / AE (Tuned) | Hetero-VGAE (Tuned) | 0.1300 | 0.3900 | 0.5750 | 0.3120 | 0.7317 | 0.0884 |
+| GNN / AE | Hetero-VGAE | 0.1200 | 0.4150 | 0.5700 | 0.3096 | 0.7312 | 0.0869 |
+| GNN / AE | Hetero-GAE | 0.1150 | 0.3650 | 0.5600 | 0.2957 | 0.7465 | 0.0858 |
+| GNN / AE | Hetero-GATv2Conv | 0.1450 | 0.2900 | 0.4950 | 0.2954 | 0.7133 | 0.1014 |
+| Baseline Graf | Popularity (Intra-Prodi) | 0.1600 | **0.4300** | **0.6300** | **0.3447** | 0.7888 | 0.1139 |
+| Baseline Graf | Personalized PageRank (PPR) | 0.1550 | 0.4050 | 0.5750 | 0.3423 | **0.7933** | **0.1440** |
+| Baseline Graf | Hetero Adamic-Adar | 0.1600 | 0.3150 | 0.3950 | 0.2941 | 0.6682 | 0.1052 |
+| Baseline Graf | Meta-Path Common Neighbors | 0.1300 | 0.3100 | 0.3950 | 0.2799 | 0.6647 | 0.0822 |
+
+*(Catatan: Pada evaluasi pendamping `dibimbing_oleh_p2`, kepatuhan filter `P2 != P1` mencapai `100%` di seluruh model, dengan `ROC-AUC P2` Testing tertinggi oleh `Hetero-GATv2Conv = 0.6518` dan `Hetero-SAGEConv = 0.6430`.)*
 
 ---
 
@@ -55,18 +77,23 @@ Penentuan dosen pembimbing skripsi di perguruan tinggi kerap masih bergantung pa
 
 ```text
 ├── notebooks/
-│   ├── 01_scraping_digilib_ojs.ipynb        # Scraping dua tahap Digilib UNESA (FT) & artikel OJS
-│   └── 02_eda_dan_preprocessing.ipynb       # Pembersihan data, entity matching, EDA, & analisis graf
+│   ├── 01_scraping_digilib_ojs.ipynb          # Scraping dua tahap Digilib UNESA (FT) & artikel OJS
+│   ├── 02_eda_dan_preprocessing.ipynb         # Pembersihan data, masking leakage, fallback kata kunci, bukti Before-After
+│   ├── 03_ena_dan_konstruksi_graf.ipynb       # ENA lengkap & konstruksi HeteroData non-NLP bebas leakage
+│   ├── 04_modeling_gnn_dan_autoencoder.ipynb  # Training Hetero-GAE/VGAE, SAGEConv, GATv2Conv & Hyperparameter Tuning
+│   └── 05_baseline_dan_evaluasi.ipynb         # 4 Baseline graf klasik, evaluasi terpadu 9 model, & studi kasus Top-5
 ├── data/
-│   ├── raw_skripsi_ft_unesa.csv             # Dataset mentah hasil scraping FT UNESA (3.680 baris)
-│   └── clean_skripsi_infokom_unesa.csv      # Dataset bersih rumpun Infokom TI & SI (771 baris)
+│   ├── raw_skripsi_ft_unesa.csv               # Dataset mentah hasil scraping FT UNESA (3.680 baris)
+│   ├── clean_skripsi_infokom_unesa.csv        # Dataset bersih rumpun Infokom TI & SI (771 baris, 0 kosong)
+│   ├── graph_infokom_heterodata.pt            # Objek graf PyTorch Geometric (HeteroData) siap latih
+│   └── node_mappings.json                     # Pemetaan ID 4 simpul, roster prodi, & metadata fitur
 ├── output/
-│   ├── 01_kelengkapan_kolom.png             # Kelengkapan kolom dataset rumpun Infokom
-│   ├── 02_sebaran_tahun_split.png           # Sebaran tahun terbit & rencana temporal split
-│   ├── 03_prodi_dan_kata_kunci.png          # Proporsi TI/SI & kelengkapan sumber kata kunci
-│   ├── 04_distribusi_bimbingan_abstrak.png  # Top-15 dosen pembimbing & distribusi panjang abstrak
-│   └── 05_subgraf_sampel_infokom.png        # Visualisasi sampel Heterogeneous Knowledge Graph
-├── requirements.txt                         # Daftar dependensi Python
+│   ├── 01_kelengkapan_kolom.png .. 08_analisis_warm_vs_cold_start.png
+│   ├── ena_01_degree_distribution.png .. ena_03_subgraf_heterogen.png
+│   ├── 04_ilustrasi_arsitektur_gnn.png, 04_training_curves_gnn.png, 04_perbandingan_model_gnn.png
+│   ├── predictions/                           # 18 file prediksi JSON standar (9 model x 2 split)
+│   └── *.csv                                  # Tabel ringkasan ENA, bukti Before-After, tuning, & benchmark
+├── requirements.txt
 └── README.md
 ```
 
@@ -78,7 +105,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Setelah dependensi terpasang, buka folder `notebooks/` menggunakan Jupyter Lab atau VS Code untuk menjalankan proses scraping (`01_scraping_digilib_ojs.ipynb`) maupun EDA & preprocessing (`02_eda_dan_preprocessing.ipynb`).
+Jalankan notebook secara berurutan di folder `notebooks/` (`02` -> `03` -> `04` -> `05`) menggunakan Jupyter Lab atau VS Code.
 
 ---
 

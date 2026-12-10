@@ -22,9 +22,6 @@ seaborn
 networkx
 pyvis
 
-# --- Tahap Pemodelan GNN (Install saat masuk tahap training model) ---
-# Untuk GPU NVIDIA (RTX 3050):
-#   uv pip install --python .venv\Scripts\python.exe torch --index-url https://download.pytorch.org/whl/cu124
-#   uv pip install --python .venv\Scripts\python.exe torch-geometric transformers
-# Untuk CPU-only (lebih ringan):
-#   uv pip install --python .venv\Scripts\python.exe torch torch-geometric transformers
+# Pemodelan Heterogeneous GNN & Graph Autoencoder
+torch
+torch-geometric

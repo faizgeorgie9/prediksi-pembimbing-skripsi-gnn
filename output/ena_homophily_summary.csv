@@ -1,0 +1,4 @@
+Relasi / Entitas,Sesama Prodi (Homofili),Lintas Prodi (Heterofili),Homophily Rate (%),Heterophily Rate (%)
+Busur dibimbing_oleh (Karya -> Dosen),392,41,90.53,9.47
+Kolaborasi membimbing_bersama (Dosen <-> Dosen),7,1,87.5,12.5
+Kata Kunci (Eksklusif 1 Prodi vs Bersama TI & SI),1570,96,94.24,5.76
