@@ -1,6 +1,5 @@
 Relasi,Positif,Total Pasangan,Density (%),Sparsity (%),Rasio pos:neg
-Karya - Dosen (Global),793,42405,1.8701,98.13,1 : 52.5
-Karya - Dosen (Intra-Prodi),793,27447,2.8892,97.11,1 : 33.6
-"Karya - Kata Kunci (Sebelum, -87 kosong)",4242,2113311,0.2007,99.8,1 : 497.2
-Karya - Kata Kunci (Sesudah Pelengkapan),4656,2113311,0.2203,99.78,1 : 452.9
-Dosen - Dosen (membimbing_bersama),27,1485,1.8182,98.18,1 : 54.0
+Karya - Dosen (Global),770,23870,3.2258,96.77,1 : 30.0
+Karya - Dosen (Intra-Prodi),770,17718,4.3459,95.65,1 : 22.0
+"Karya - Kata Kunci (Sebelum, -87 kosong)",4235,2108260,0.2009,99.8,1 : 496.8
+Karya - Kata Kunci (Sesudah Pelengkapan),4649,2108260,0.2205,99.78,1 : 452.5

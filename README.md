@@ -13,63 +13,79 @@ Proyek Ujian Akhir Semester (UAS) Mata Kuliah **Graf Sains Data** S1 Sains Data,
 
 ## Deskripsi Proyek
 
-Penentuan dosen pembimbing skripsi di perguruan tinggi kerap masih bergantung pada preferensi subjektif atau kuota administratif, sementara pencocokan teks biasa mengabaikan relasi akademik antar-dosen dan lintas topik. Proyek ini memodelkan metadata skripsi **rumpun Infokom Fakultas Teknik UNESA** (S1 Teknik Informatika dan S1 Sistem Informasi) menjadi **Directed Heterogeneous Knowledge Graph** berfitur struktural murni (tanpa TF-IDF pada simpul `Karya` dan `Dosen`) untuk memprediksi kesesuaian Pembimbing 1 (`dibimbing_oleh_p1`) dan Pembimbing 2 (`dibimbing_oleh_p2`) pada skema **Inductive Link Prediction** berbasis waktu (*temporal split*).
+Penentuan dosen pembimbing skripsi di perguruan tinggi kerap masih bergantung pada preferensi subjektif atau keterpusatan pada segelintir dosen populer, sementara pencocokan teks biasa mengabaikan struktur relasi akademik antar-karya, kata kunci topik, dan program studi. Proyek ini memodelkan metadata skripsi **rumpun Infokom Fakultas Teknik UNESA** (S1 Teknik Informatika dan S1 Sistem Informasi) menjadi **Directed Heterogeneous Knowledge Graph** berbasis struktur graf non-NLP (tanpa TF-IDF pada simpul `Karya` dan `Dosen`) untuk memprediksi kesesuaian dosen pembimbing tunggal (**`dibimbing_oleh`**) pada skema **Inductive Link Prediction** berbasis waktu (*temporal split*).
 
-### Fokus Pembaruan Fase Laporan Kemajuan
-1. **Bukti Data Bersih & 3 Tahap *Preprocess*:** Normalisasi `RapidFuzz >= 88` (`59 -> 55` dosen unik), *masking text leakage* (`13 -> 0`), pelengkapan `87` karya tanpa kata kunci berbasis kosakata *Training* saja (`0` kata kunci kosong), dan pemisahan tegas 3 tahap *preprocess* (Data Cleaning -> Graph Construction -> GNN Input Projection).
-2. **Fitur Struktural Murni Non-NLP & ENA Lengkap:** Menghapus TF-IDF dari simpul `Karya` (`6` fitur) dan `Dosen` (`12` fitur struktural graf latih: *degree*, *PageRank*, *betweenness*, *clustering*, *active year span*, proporsi prodi) serta menyajikan *Exploratory Network Analysis* (*Sparsity*, 5 *Centrality Measures*, *Homophily/Heterophily Rate*, dan 3 visualisasi graf).
-3. **Variasi *Encoder* (*Graph Autoencoder*) & *Hyperparameter Tuning*:** Membandingkan **Hetero-GAE**, **Hetero-VGAE**, **Hetero-SAGEConv**, dan **Hetero-GATv2Conv** (+ *Inductive Edge-Masking* dan *Dual Edge Decoder* dengan filter `P2 != P1`) terhadap **4 Baseline Metode Graf Klasik** (*Popularity*, *Meta-Path Common Neighbors*, *Heterogeneous Adamic-Adar*, dan *Personalized PageRank*).
+### Fokus Pembaruan Pasca Revisi Feedback Dosen
+1. **Penyelarasan Proses Bisnis Pembimbing Tunggal (1 Skripsi = 1 Dosen Pembimbing):** Menghapus relasi `dibimbing_oleh_p2` dan `membimbing_bersama` yang sebelumnya berasal dari *co-author* artikel jurnal publikasi, membersihkan `2` *noise* metadata HTML (`metatags generator`), membuang `1` baris anomali tautan OJS eksternal non-UNESA (`0030/FT-INF/2023`), serta melakukan normalisasi gelar, pengulangan nama, alias, dan `RapidFuzz >= 88` (`59` varian penulis OJS -> `31` dosen tunggal kanonik UNESA pada kolom `pembimbing_canon`).
+2. **Transparansi Pelengkapan `87` Kata Kunci Kosong (`88,70% -> 100%`, Bebas *Leakage*):** Menerapkan mekanisme 2 tahap: Tahap 1 mencocokkan kamus khusus data latih `2021-2024` (`1.642` istilah -> memenuhi `83` karya) dan Tahap 2 melengkapi `4` karya dengan kecocokan `< 3` dari istilah spesifik judul lokal, disertai tabel bukti *Before vs After* (`output/tabel_contoh_fallback_katakunci.csv`).
+3. **Dokumentasi Fitur Eksplisit & Komparasi Empiris 3 Skema Fitur Simpul `Dosen`:** Menyajikan tabel definisi fitur eksplisit seluruh 4 simpul (`output/tabel_definisi_fitur_simpul.csv`) serta membandingkan secara langsung 3 representasi simpul `Dosen` bebas *leakage*:
+   - **`Learnable Node Embedding`** (`nn.Embedding(31, hidden_dim)`)
+   - **`One-Hot / Multi-Hot All Keywords`** (`1.661` kata kunci Training `2021-2024`)
+   - **`One-Hot / Multi-Hot Filtered Keywords`** (`327` kata kunci Training dengan `freq >= 2`, reduksi dimensi `80,3%`)
+4. **Matriks Eksperimen 17 Model & *Inductive Edge-Masking*:** Menguji **4 arsitektur graf** (`Hetero-GAE`, `Hetero-VGAE`, `Hetero-SAGEConv`, `Hetero-GATv2Conv`) x **3 skema fitur dosen** (`12` model) + **1 model *Hyperparameter Tuning*** (*grid search* 6 konfigurasi berbasis Validation 2025) dengan *Inductive Edge-Masking* 50% dan *Single Edge Decoder*, dibandingkan secara *apples-to-apples* terhadap **4 Baseline Graf Klasik** (*Popularity*, *Meta-Path Common Neighbors*, *Heterogeneous Adamic-Adar*, dan *Personalized PageRank*).
 
 ---
 
 ## Ringkasan Dataset, Graf, & ENA (Rumpun Infokom FT UNESA)
 
 - **Dataset mentah:** `3.680` baris x `27` kolom lintas `13` program studi Fakultas Teknik UNESA (`data/raw_skripsi_ft_unesa.csv`).
-- **Dataset bersih (`2021-2026`):** `771` karya valid (`S1 Sistem Informasi = 390 [50,6%]`, `S1 Teknik Informatika = 381 [49,4%]`, `0` duplikat, `0` *text leakage*, `0` kata kunci kosong).
+- **Dataset bersih (`2021-2026`):** `770` karya valid (`S1 Sistem Informasi = 389 [50,5%]`, `S1 Teknik Informatika = 381 [49,5%]`; `1` anomali OJS eksternal dibuang; `0` duplikat; `0` *text leakage* setelah *masking* `13 -> 0`; `0` kata kunci kosong).
 - **Pembagian Kronologis (*Temporal Split*):**
-  - **Training (`2021-2024`):** `427` karya (`55,4%`), `36` dosen unik
-  - **Validation (`2025`):** `144` karya (`18,7%`), `143` *warm-start* & `1` *cold-start* P1
-  - **Testing (`2026`):** `200` karya (`25,9%`), `187` *warm-start* & `13` *cold-start* P1
-- **Ontologi & Statistik Graf (`HeteroData`):**
-  - **4 Jenis Simpul (`3.569` utuh / `2.131` latih):** `Karya` (`771`, 6 fitur), `Dosen` (`55` individu, 12 fitur graf latih), `Kata Kunci` (`2.741`, 3 fitur + `nn.Embedding(32)`), `Program Studi` (`2`, 4 fitur).
-  - **6 Jenis Busur Bahasa Indonesia (+ 5 *reverse edges*):** `memiliki` (`4.656`), `dimiliki_oleh` (`771`), `bagian_dari` (`49` latih / `71` total), `membimbing_bersama` (`27` pasang total / `8` pasang latih), `dibimbing_oleh_p1` (`771`: `427/144/200`), dan `dibimbing_oleh_p2` (`22`: `6/6/10` pada `15` karya).
-  - **Hasil ENA:** `1` *Connected Component* (`100%`), `Diameter = 6`, `Avg Shortest Path = 4,113`; *Sparsity* global `98,13%` (`1 : 52,5`), intra-prodi `97,11%` (`1 : 33,6`); *Homophily Rate* prodi pada `dibimbing_oleh` sebesar `90,53%` (heterofili `9,47%`, `16` dosen lintas prodi TI & SI).
+  - **Training (`2021-2024`):** `426` karya (`55,3%`), `27` dosen unik
+  - **Validation (`2025`):** `144` karya (`18,7%`), `144` *warm-start* (`0` *cold-start*)
+  - **Testing (`2026`):** `200` karya (`26,0%`), `188` *warm-start* & `12` *cold-start* (`4` dosen baru SI UNESA)
+- **Ontologi & Statistik Graf (`HeteroData`, 4 Simpul & 4 Relasi Utama + 4 *Reverse Edges*):**
+  - **4 Jenis Simpul (`3.541` utuh / `2.116` latih):** `Karya` (`770`, 6 fitur non-NLP), `Dosen` (`31` individu: `27` warm / `4` cold-start; `x_onehot_all [31, 1661]`, `x_onehot_filt [31, 327]`, `is_seen_in_train`, & `nn.Embedding`), `Kata Kunci` (`2.738`, 3 fitur latih + `nn.Embedding`), `Program Studi` (`2`, 4 fitur).
+  - **4 Jenis Busur Utama (+ 4 *reverse edges* untuk *message passing*):** `memiliki` (`4.649`), `dimiliki_oleh` (`770`), `bagian_dari` (`39` latih / `46` total), dan target tunggal `dibimbing_oleh` (`770`: `426` latih / `144` val / `200` uji).
+  - **Hasil ENA (Subgraf Latih 4 Simpul & 4 Relasi):** `1` *Connected Component* (`100%`), `Diameter = 6`, `Avg Shortest Path = 4,118`; *Sparsity* `Karya - Dosen` global `96,77%` (`1 : 30,0`), intra-prodi `95,65%` (`1 : 22,0`); *Homophily Rate* prodi pada `dibimbing_oleh` sebesar `90,14%` (heterofili `9,86%`, `12` dosen lintas prodi di Training / `15` total).
 
 ---
 
-## Ringkasan Hasil Evaluasi 9 Model (Evaluasi Utama `dibimbing_oleh_p1`)
+## Ringkasan Leaderboard Final 17 Model (Target Tunggal `dibimbing_oleh`)
 
-Evaluasi dilakukan terhadap **seluruh kandidat dosen intra-prodi** (`27` TI, `44` SI) menggunakan *tie-aware expected rank*:
+Evaluasi dilakukan secara seragam terhadap **seluruh kandidat dosen intra-prodi** (`22` TI, `24` SI) menggunakan *tie-aware expected rank* (`cross-check 04 vs 05` identik dengan `max |dMRR| = 0.00e+00`):
 
-### Validation Set (`2025`, N = 144)
+### Validation Set (`2025`, N = 144, `0` Cold-Start) - Ringkasan Model Utama
 
-| Kategori | Model | Hits@1 | Hits@3 | Hits@5 | MRR | ROC-AUC | AP |
+| Kategori / Skema Fitur | Model | Hits@1 | Hits@3 | Hits@5 | MRR | ROC-AUC | AP |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **GNN / AE (Tuned)** | **Hetero-VGAE (Tuned)** | **0.2917** | 0.5486 | 0.7500 | **0.4660** | 0.8293 | 0.1548 |
-| GNN / AE | Hetero-VGAE | 0.2431 | 0.5347 | 0.7569 | 0.4391 | 0.8357 | 0.1481 |
-| GNN / AE | Hetero-SAGEConv | 0.2500 | 0.4722 | 0.5903 | 0.4238 | 0.8449 | 0.1409 |
-| GNN / AE | Hetero-GATv2Conv | 0.2708 | 0.4097 | 0.6319 | 0.4160 | 0.8093 | 0.1689 |
-| GNN / AE | Hetero-GAE | 0.1736 | 0.5278 | 0.7500 | 0.3936 | 0.8494 | 0.1409 |
-| Baseline Graf | Popularity (Intra-Prodi) | 0.1597 | **0.5625** | **0.7708** | 0.4097 | 0.8682 | 0.1757 |
-| Baseline Graf | Personalized PageRank (PPR) | 0.1944 | 0.5208 | 0.7153 | 0.4053 | **0.8712** | 0.1637 |
-| Baseline Graf | Hetero Adamic-Adar | 0.1736 | 0.4444 | 0.5556 | 0.3521 | 0.7407 | **0.1758** |
-| Baseline Graf | Meta-Path Common Neighbors | 0.1597 | 0.4444 | 0.5278 | 0.3452 | 0.7371 | 0.1447 |
+| **One-Hot Filtered (Tuned)** | **Hetero-GAE (One-Hot Filtered - Tuned)** | **0.3056** | 0.5417 | 0.6875 | **0.4717** | 0.8053 | 0.1669 |
+| One-Hot Filtered (`327`) | Hetero-GAE (One-Hot Filtered) | 0.2917 | **0.5694** | **0.7431** | 0.4715 | 0.7973 | 0.1611 |
+| **Learnable Embedding** | **Hetero-GAE (Embedding)** | 0.2778 | 0.5417 | 0.7361 | 0.4633 | **0.8354** | **0.2087** |
+| One-Hot Filtered (`327`) | Hetero-VGAE (One-Hot Filtered) | 0.2917 | 0.5417 | 0.7083 | 0.4632 | 0.7753 | 0.1360 |
+| One-Hot All (`1.661`) | Hetero-VGAE (One-Hot All) | 0.2569 | 0.5556 | 0.6597 | 0.4449 | 0.7979 | 0.1448 |
+| One-Hot All (`1.661`) | Hetero-GAE (One-Hot All) | 0.2431 | 0.5417 | 0.7431 | 0.4419 | 0.8207 | 0.1542 |
+| Learnable Embedding | Hetero-VGAE (Embedding) | 0.2778 | 0.4653 | 0.6458 | 0.4402 | 0.7982 | 0.1472 |
+| Learnable Embedding | Hetero-SAGEConv (Embedding) | 0.2708 | 0.4861 | 0.6597 | 0.4371 | 0.7995 | 0.1798 |
+| Learnable Embedding | Hetero-GATv2Conv (Embedding) | 0.2708 | 0.5069 | 0.6597 | 0.4357 | 0.7949 | 0.1683 |
+| Baseline Graf Klasik | Popularity (Intra-Prodi) | 0.1597 | 0.5625 | 0.7431 | 0.4089 | 0.8167 | 0.1746 |
+| Baseline Graf Klasik | Personalized PageRank (PPR) | 0.1944 | 0.5139 | 0.7083 | 0.4054 | 0.8188 | 0.1662 |
+| Baseline Graf Klasik | Hetero Adamic-Adar | 0.1736 | 0.4444 | 0.5625 | 0.3587 | 0.7181 | 0.1834 |
+| Baseline Graf Klasik | Meta-Path Common Neighbors | 0.1597 | 0.4444 | 0.5347 | 0.3531 | 0.7122 | 0.1512 |
 
-### Testing Set (`2026`, N = 200)
+### Testing Set (`2026`, N = 200, `188` Warm + `12` Cold-Start) - Ringkasan Model Utama
 
-| Kategori | Model | Hits@1 | Hits@3 | Hits@5 | MRR | ROC-AUC | AP |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **GNN / AE** | **Hetero-SAGEConv** | **0.1750** | 0.3700 | 0.4750 | 0.3330 | 0.7606 | 0.1068 |
-| GNN / AE (Tuned) | Hetero-VGAE (Tuned) | 0.1300 | 0.3900 | 0.5750 | 0.3120 | 0.7317 | 0.0884 |
-| GNN / AE | Hetero-VGAE | 0.1200 | 0.4150 | 0.5700 | 0.3096 | 0.7312 | 0.0869 |
-| GNN / AE | Hetero-GAE | 0.1150 | 0.3650 | 0.5600 | 0.2957 | 0.7465 | 0.0858 |
-| GNN / AE | Hetero-GATv2Conv | 0.1450 | 0.2900 | 0.4950 | 0.2954 | 0.7133 | 0.1014 |
-| Baseline Graf | Popularity (Intra-Prodi) | 0.1600 | **0.4300** | **0.6300** | **0.3447** | 0.7888 | 0.1139 |
-| Baseline Graf | Personalized PageRank (PPR) | 0.1550 | 0.4050 | 0.5750 | 0.3423 | **0.7933** | **0.1440** |
-| Baseline Graf | Hetero Adamic-Adar | 0.1600 | 0.3150 | 0.3950 | 0.2941 | 0.6682 | 0.1052 |
-| Baseline Graf | Meta-Path Common Neighbors | 0.1300 | 0.3100 | 0.3950 | 0.2799 | 0.6647 | 0.0822 |
+| Kategori / Skema Fitur | Model | Hits@1 | Hits@3 | Hits@5 | MRR | ROC-AUC | MRR_warm | MRR_cold |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline Graf Klasik | Popularity (Intra-Prodi) | 0.1600 | **0.4300** | **0.5850** | **0.3448** | 0.7257 | **0.3638** | 0.0476 |
+| Baseline Graf Klasik | Personalized PageRank (PPR) | 0.1550 | 0.4050 | 0.5750 | 0.3432 | 0.7250 | 0.3623 | 0.0444 |
+| **One-Hot Filtered (`327`)** | **Hetero-GAE (One-Hot Filtered)** | 0.1500 | 0.3800 | 0.5550 | **0.3299** | 0.7182 | **0.3467** | 0.0664 |
+| Learnable Embedding | Hetero-VGAE (Embedding) | 0.1300 | 0.3550 | 0.5000 | 0.3166 | 0.7354 | 0.3316 | 0.0806 |
+| **Learnable Embedding** | **Hetero-GAE (Embedding)** | 0.1350 | 0.3250 | 0.5350 | 0.3130 | **0.7422** | 0.3286 | 0.0689 |
+| One-Hot Filtered (`327`) | Hetero-SAGEConv (One-Hot Filtered) | **0.1850** | 0.2800 | 0.4800 | 0.3109 | 0.6692 | 0.3274 | 0.0515 |
+| One-Hot Filtered (Tuned) | Hetero-GAE (One-Hot Filtered - Tuned) | 0.1400 | 0.3350 | 0.5400 | 0.3104 | 0.6971 | 0.3273 | 0.0444 |
+| One-Hot Filtered (`327`) | Hetero-VGAE (One-Hot Filtered) | 0.1400 | 0.3500 | 0.5700 | 0.3098 | 0.6720 | 0.3265 | 0.0474 |
+| Learnable Embedding | Hetero-GATv2Conv (Embedding) | 0.1500 | 0.3000 | 0.5050 | 0.3066 | 0.7195 | 0.3190 | **0.1114** |
+| Baseline Graf Klasik | Hetero Adamic-Adar | 0.1550 | 0.3250 | 0.4000 | 0.3048 | 0.6471 | 0.3196 | 0.0726 |
+| One-Hot All (`1.661`) | Hetero-VGAE (One-Hot All) | 0.1200 | 0.3650 | 0.5100 | 0.3042 | 0.7004 | 0.3201 | 0.0549 |
+| Baseline Graf Klasik | Meta-Path Common Neighbors | 0.1300 | 0.3100 | 0.4000 | 0.2902 | 0.6418 | 0.3041 | 0.0726 |
 
-*(Catatan: Pada evaluasi pendamping `dibimbing_oleh_p2`, kepatuhan filter `P2 != P1` mencapai `100%` di seluruh model, dengan `ROC-AUC P2` Testing tertinggi oleh `Hetero-GATv2Conv = 0.6518` dan `Hetero-SAGEConv = 0.6430`.)*
+*(Tabel lengkap seluruh 17 model tersedia di `output/leaderboard_final_semua_model.csv`.)*
+
+### Sintesis Temuan Utama
+1. **Dominasi GNN/Autoencoder pada Validation (2025):** Sebanyak `11` model GNN/GAE mengalahkan seluruh baseline graf klasik pada Validation 2025 (`MRR 0.4717` vs `0.4089`, lonjakan `Hits@1` hampir `2x` dari `0.1597` menjadi `0.3056`).
+2. **Komparasi Empiris `Embedding` vs `One-Hot All` vs `One-Hot Filtered`:** `One-Hot All` (`1.661` fitur) konsisten tertinggal akibat *curse of dimensionality* (`1.334` kata kunci hanya muncul 1x di Training). Penyaringan frekuensi `freq >= 2` (`One-Hot Filtered`, `327` fitur) meningkatkan pemeringkatan Top-K secara tajam (`Hetero-GAE`: `Val MRR 0.4715`, `Test MRR 0.3299`), sementara `Learnable Embedding` menghasilkan generalisasi diskriminatif global tertinggi (`Val ROC-AUC 0.8354`, `Test ROC-AUC 0.7422`) dan stabil di semua 4 arsitektur.
+3. **Efek *Temporal Shift* & *Cold-Start* pada Testing (2026):** Pada jeda 2 tahun pasca-latih, `Hetero-GAE (Embedding)` tetap mencetak `ROC-AUC` terbaik (`0.7422`) dan `Hetero-SAGEConv (One-Hot Filtered)` mencetak `Hits@1` terbaik (`0.1850`), sementara kuatnya `Popularity` pada `MRR` mencerminkan bias penumpukan beban bimbingan riil pada segelintir dosen senior.
 
 ---
 
@@ -78,21 +94,21 @@ Evaluasi dilakukan terhadap **seluruh kandidat dosen intra-prodi** (`27` TI, `44
 ```text
 ├── notebooks/
 │   ├── 01_scraping_digilib_ojs.ipynb          # Scraping dua tahap Digilib UNESA (FT) & artikel OJS
-│   ├── 02_eda_dan_preprocessing.ipynb         # Pembersihan data, masking leakage, fallback kata kunci, bukti Before-After
-│   ├── 03_ena_dan_konstruksi_graf.ipynb       # ENA lengkap & konstruksi HeteroData non-NLP bebas leakage
-│   ├── 04_modeling_gnn_dan_autoencoder.ipynb  # Training Hetero-GAE/VGAE, SAGEConv, GATv2Conv & Hyperparameter Tuning
-│   └── 05_baseline_dan_evaluasi.ipynb         # 4 Baseline graf klasik, evaluasi terpadu 9 model, & studi kasus Top-5
+│   ├── 02_eda_dan_preprocessing.ipynb         # Pembersihan pembimbing tunggal, masking leakage, fallback 2 tahap, bukti Before-After
+│   ├── 03_ena_dan_konstruksi_graf.ipynb       # ENA 4 simpul/4 relasi, tabel definisi fitur eksplisit, & konstruksi HeteroData
+│   ├── 04_modeling_gnn_dan_autoencoder.ipynb  # Matriks 3 skema fitur dosen x 4 arsitektur GNN/GAE + Hyperparameter Tuning
+│   └── 05_baseline_dan_evaluasi.ipynb         # 4 Baseline graf klasik, leaderboard final 17 model, & studi kasus Top-5
 ├── data/
 │   ├── raw_skripsi_ft_unesa.csv               # Dataset mentah hasil scraping FT UNESA (3.680 baris)
-│   ├── clean_skripsi_infokom_unesa.csv        # Dataset bersih rumpun Infokom TI & SI (771 baris, 0 kosong)
-│   ├── graph_infokom_heterodata.pt            # Objek graf PyTorch Geometric (HeteroData) siap latih
-│   └── node_mappings.json                     # Pemetaan ID 4 simpul, roster prodi, & metadata fitur
+│   ├── clean_skripsi_infokom_unesa.csv        # Dataset bersih Infokom pembimbing tunggal (770 baris, 31 dosen, 0 kosong)
+│   ├── graph_infokom_heterodata.pt            # Objek graf PyTorch Geometric (4 simpul, 4 relasi + 4 reverse edges)
+│   └── node_mappings.json                     # Pemetaan ID 4 simpul, roster intra-prodi, kosakata One-Hot, & metadata fitur
 ├── output/
-│   ├── 01_kelengkapan_kolom.png .. 08_analisis_warm_vs_cold_start.png
-│   ├── ena_01_degree_distribution.png .. ena_03_subgraf_heterogen.png
-│   ├── 04_ilustrasi_arsitektur_gnn.png, 04_training_curves_gnn.png, 04_perbandingan_model_gnn.png
-│   ├── predictions/                           # 18 file prediksi JSON standar (9 model x 2 split)
-│   └── *.csv                                  # Tabel ringkasan ENA, bukti Before-After, tuning, & benchmark
+│   ├── 01_kelengkapan_kolom.png .. 09_leaderboard_final_semua_model.png
+│   ├── ena_01_degree_distribution.png, ena_02_jaringan_dosen_katakunci.png, ena_03_subgraf_heterogen.png
+│   ├── 04_ilustrasi_arsitektur_gnn.png, 04_training_curves_gnn.png, 04_perbandingan_skema_fitur_dosen.png
+│   ├── predictions/                           # 34 file prediksi JSON standar (17 model x 2 split)
+│   └── *.csv                                  # Tabel Before-After, contoh fallback, definisi fitur, ENA, tuning, & leaderboard 17 model
 ├── requirements.txt
 └── README.md
 ```

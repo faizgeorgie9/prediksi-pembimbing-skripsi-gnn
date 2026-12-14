@@ -1,11 +1,11 @@
 Kata_Kunci,Degree_Train,Degree_Centrality,PageRank,Betweenness,Closeness
-support vector machine,18,0.00845,0.00205,0.00486,0.27336
-twitter,13,0.0061,0.00141,0.00259,0.27017
-k-means clustering,7,0.00329,0.00091,0.00225,0.26799
-decision support system,11,0.00516,0.0013,0.00193,0.2685
-website,19,0.00892,0.00212,0.00168,0.27061
-quality of service,13,0.0061,0.0015,0.00167,0.27051
-universitas negeri surabaya,7,0.00329,0.00085,0.00134,0.26792
-sentiment analysis,17,0.00798,0.00179,0.00125,0.27106
-text classification,10,0.00469,0.00112,0.00121,0.26938
-klasifikasi,6,0.00282,0.00072,0.00109,0.26695
+support vector machine,18,0.00851,0.00208,0.00586,0.27319
+k-means clustering,7,0.00331,0.00092,0.00243,0.26779
+decision support system,11,0.0052,0.00131,0.00229,0.26826
+website,19,0.00898,0.00214,0.00227,0.27043
+quality of service,13,0.00615,0.00152,0.00214,0.27032
+text classification,10,0.00473,0.00114,0.00185,0.26919
+twitter,13,0.00615,0.00143,0.00164,0.26998
+universitas negeri surabaya,7,0.00331,0.00086,0.0014,0.26772
+user experience,19,0.00898,0.00199,0.00129,0.26929
+sentiment analysis,17,0.00804,0.00181,0.00124,0.27088

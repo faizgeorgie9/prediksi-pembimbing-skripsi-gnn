@@ -1,7 +1,9 @@
 ﻿Aspek Kebersihan,Sebelum Preprocessing,Sesudah Preprocessing
-Jumlah baris data,"3,680 baris (13 prodi FT)","771 baris (TI & SI, 2021-2026)"
+Jumlah baris data valid,3.680 baris (13 prodi FT),770 baris (TI & SI 2021-2026; 1 anomali OJS dibuang)
 Duplikat oai_id / id_karya,0 / 0,0 / 0 (terverifikasi)
-Kelengkapan atribut inti,100% (setelah filter valid),"100% (judul, abstrak, p1, prodi, tahun)"
-Entitas dosen unik (RapidFuzz >= 88),59 varian nama,55 dosen kanonik (4 digabung)
-Text leakage nama dosen di abstrak,13 karya (1.69%),"0 karya (0.00%, dimasking [DOSEN])"
-Karya tanpa kata kunci (terisolasi),87 karya (11.28%),"0 karya (0.00%, min 1 kata kunci)"
+Penyelarasan pembimbing tunggal,15 karya multi-penulis OJS & 2 noise HTML,"100% pembimbing tunggal UNESA (0 P2 / co-author, 0 noise)"
+Entitas dosen unik (gelar + RapidFuzz >= 88),59 varian penulis OJS (35 pra-RapidFuzz),31 dosen kanonik (4 digabung RapidFuzz)
+Text leakage nama dosen di abstrak,"13 karya (1,69%)","0 karya (0,00%, dimasking [DOSEN])"
+Karya tanpa kata kunci (terisolasi),"87 karya (11,30%)","0 karya (0,00%, min 1 kata kunci; 2 tahap)"
+Kata kunci unik,2.903 mentah (2.732 ternormalisasi),2.738 kata kunci bersih
+Total busur Karya -> Kata Kunci,4.235,4.649 (+414)
