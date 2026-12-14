@@ -1,4 +1,4 @@
-# Prediksi Hubungan Pembimbing-Karya Tulis Akhir pada Knowledge Graph Repositori Skripsi Fakultas Teknik UNESA Menggunakan Heterogeneous Graph Neural Network
+# Prediksi Hubungan Pembimbing-Karya Tulis Akhir pada Knowledge Graph Repositori Skripsi Rumpun INFOKOM FT UNESA Menggunakan Heterogeneous Graph Neural Network
 
 Proyek Ujian Akhir Semester (UAS) Mata Kuliah **Graf Sains Data** S1 Sains Data, Fakultas Matematika dan Ilmu Pengetahuan Alam, Universitas Negeri Surabaya.
 
@@ -15,14 +15,14 @@ Proyek Ujian Akhir Semester (UAS) Mata Kuliah **Graf Sains Data** S1 Sains Data,
 
 Penentuan dosen pembimbing skripsi di perguruan tinggi kerap masih bergantung pada preferensi subjektif atau keterpusatan pada segelintir dosen populer, sementara pencocokan teks biasa mengabaikan struktur relasi akademik antar-karya, kata kunci topik, dan program studi. Proyek ini memodelkan metadata skripsi **rumpun Infokom Fakultas Teknik UNESA** (S1 Teknik Informatika dan S1 Sistem Informasi) menjadi **Directed Heterogeneous Knowledge Graph** berbasis struktur graf non-NLP (tanpa TF-IDF pada simpul `Karya` dan `Dosen`) untuk memprediksi kesesuaian dosen pembimbing tunggal (**`dibimbing_oleh`**) pada skema **Inductive Link Prediction** berbasis waktu (*temporal split*).
 
-### Fokus Pembaruan Pasca Revisi Feedback Dosen
-1. **Penyelarasan Proses Bisnis Pembimbing Tunggal (1 Skripsi = 1 Dosen Pembimbing):** Menghapus relasi `dibimbing_oleh_p2` dan `membimbing_bersama` yang sebelumnya berasal dari *co-author* artikel jurnal publikasi, membersihkan `2` *noise* metadata HTML (`metatags generator`), membuang `1` baris anomali tautan OJS eksternal non-UNESA (`0030/FT-INF/2023`), serta melakukan normalisasi gelar, pengulangan nama, alias, dan `RapidFuzz >= 88` (`59` varian penulis OJS -> `31` dosen tunggal kanonik UNESA pada kolom `pembimbing_canon`).
-2. **Transparansi Pelengkapan `87` Kata Kunci Kosong (`88,70% -> 100%`, Bebas *Leakage*):** Menerapkan mekanisme 2 tahap: Tahap 1 mencocokkan kamus khusus data latih `2021-2024` (`1.642` istilah -> memenuhi `83` karya) dan Tahap 2 melengkapi `4` karya dengan kecocokan `< 3` dari istilah spesifik judul lokal, disertai tabel bukti *Before vs After* (`output/tabel_contoh_fallback_katakunci.csv`).
-3. **Dokumentasi Fitur Eksplisit & Komparasi Empiris 3 Skema Fitur Simpul `Dosen`:** Menyajikan tabel definisi fitur eksplisit seluruh 4 simpul (`output/tabel_definisi_fitur_simpul.csv`) serta membandingkan secara langsung 3 representasi simpul `Dosen` bebas *leakage*:
+### Pembaruan & Desain Metodologi Terbaru
+1. **Pemodelan Pembimbing Tunggal (1 Skripsi = 1 Dosen Pembimbing):** Selaras dengan proses bisnis S1 Teknik Informatika dan S1 Sistem Informasi FT UNESA, graf menggunakan relasi target tunggal `dibimbing_oleh`, membersihkan `2` *noise* metadata HTML (`metatags generator`), membuang `1` baris anomali tautan OJS eksternal non-UNESA (`0030/FT-INF/2023`), serta melakukan normalisasi gelar, pengulangan nama, alias, dan `RapidFuzz >= 88` (`59` varian penulis OJS -> `31` dosen tunggal kanonik UNESA pada kolom `pembimbing_canon`).
+2. **Pelengkapan `87` Kata Kunci Kosong 2 Tahap (`88,70% -> 100%`, Bebas *Leakage*):** Tahap 1 mencocokkan kamus khusus data latih `2021-2024` (`1.642` istilah -> memenuhi `83` karya) dan Tahap 2 melengkapi `4` karya dengan kecocokan `< 3` dari istilah spesifik judul lokal, disertai tabel bukti *Before vs After* (`output/tabel_bukti_before_after.csv`) dan contoh konkret (`output/tabel_contoh_fallback_katakunci.csv`).
+3. **Dokumentasi Fitur Eksplisit & Komparasi 3 Skema Fitur Simpul `Dosen`:** Menyajikan tabel definisi fitur eksplisit seluruh 4 simpul (`output/tabel_definisi_fitur_simpul.csv`) serta membandingkan secara empiris 3 representasi simpul `Dosen` bebas *leakage*:
    - **`Learnable Node Embedding`** (`nn.Embedding(31, hidden_dim)`)
    - **`One-Hot / Multi-Hot All Keywords`** (`1.661` kata kunci Training `2021-2024`)
    - **`One-Hot / Multi-Hot Filtered Keywords`** (`327` kata kunci Training dengan `freq >= 2`, reduksi dimensi `80,3%`)
-4. **Matriks Eksperimen 17 Model & *Inductive Edge-Masking*:** Menguji **4 arsitektur graf** (`Hetero-GAE`, `Hetero-VGAE`, `Hetero-SAGEConv`, `Hetero-GATv2Conv`) x **3 skema fitur dosen** (`12` model) + **1 model *Hyperparameter Tuning*** (*grid search* 6 konfigurasi berbasis Validation 2025) dengan *Inductive Edge-Masking* 50% dan *Single Edge Decoder*, dibandingkan secara *apples-to-apples* terhadap **4 Baseline Graf Klasik** (*Popularity*, *Meta-Path Common Neighbors*, *Heterogeneous Adamic-Adar*, dan *Personalized PageRank*).
+4. **Matriks Eksperimen 17 Model & *Inductive Edge-Masking*:** Menguji **4 arsitektur graf** (`Hetero-GAE`, `Hetero-VGAE`, `Hetero-SAGEConv`, `Hetero-GATv2Conv`) x **3 skema fitur dosen** (`12` model) + **1 model *Hyperparameter Tuning*** (*grid search* 6 konfigurasi berbasis Validation 2025) dengan *Inductive Edge-Masking* 50% dan *Single Edge Decoder*, dibandingkan secara seragam terhadap **4 Baseline Graf Klasik** (*Popularity*, *Meta-Path Common Neighbors*, *Heterogeneous Adamic-Adar*, dan *Personalized PageRank*).
 
 ---
 
@@ -127,9 +127,9 @@ Jalankan notebook secara berurutan di folder `notebooks/` (`02` -> `03` -> `04` 
 
 ## Referensi
 
-1. *Thesis Supervisor Recommendation with Representative Content and Information Retrieval*. DOI: https://doi.org/10.20473/jisebi.6.2.143-150
-2. *A dynamic heterogeneous graph neural network for interpretable inventor collaboration prediction*. DOI: https://doi.org/10.1007/s44443-025-00255-4
-3. *RevGNN: Negative Sampling Enhanced Contrastive Graph Learning for Academic Reviewer Recommendation*. DOI: https://doi.org/10.1145/3679200
-4. *Identifying scientific collaboration opportunities based on heterogeneous hypergraph link prediction*. DOI: https://doi.org/10.1007/s44443-026-00474-3
-5. *MECCH: Metapath Context Convolution-based Heterogeneous Graph Neural Networks*. ScienceDirect: https://www.sciencedirect.com/science/article/abs/pii/S0893608023006548?via%3Dihub
-6. *A Comprehensive Survey of Graph Neural Networks for Knowledge Graph*. DOI: https://doi.org/10.1109/ACCESS.2022.3191784
+- Fu, X., & King, I. (2024). MECCH: Metapath context convolution-based heterogeneous graph neural networks. *Neural Networks*, *170*, 266-275. https://doi.org/10.1016/j.neunet.2023.11.030
+- Li, M., & Xie, X. (2026). Identifying scientific collaboration opportunities based on heterogeneous hypergraph link prediction. *Journal of King Saud University Computer and Information Sciences*, *38*(3), 82. https://doi.org/10.1007/s44443-026-00474-3
+- Liao, W., Zhu, Y., Li, Y., Zhang, Q., Ou, Z., & Li, X. (2025). RevGNN: Negative sampling enhanced contrastive graph learning for academic reviewer recommendation. *ACM Transactions on Information Systems*, *43*(1), 1-26. https://doi.org/10.1145/3679200
+- Wijanto, M. C., Rachmadiany, R., & Karnalim, O. (2020). Thesis supervisor recommendation with representative content and information retrieval. *Journal of Information Systems Engineering and Business Intelligence*, *6*(2), 143-150. https://doi.org/10.20473/jisebi.6.2.143-150
+- Xie, X., Wu, J., Xiang, M., Tang, J., & Sheng, Y. (2025). DHGNN: A dynamic heterogeneous graph neural network for interpretable inventor collaboration prediction. *Journal of King Saud University Computer and Information Sciences*, *37*(8), 245. https://doi.org/10.1007/s44443-025-00255-4
+- Ye, Z., Kumar, Y. J., Sing, G. O., Song, F., & Wang, J. (2022). A comprehensive survey of graph neural networks for knowledge graphs. *IEEE Access*, *10*, 75729-75741. https://doi.org/10.1109/ACCESS.2022.3191784
